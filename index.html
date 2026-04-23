@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>CES · Salesforce Automation Asks</title>
+<style>
+  :root {
+    --violet-1: #4F31F4;
+    --violet-2: #7058F5;
+    --violet-3: #7669E4;
+    --lav-1: #C4B5FD;
+    --lav-2: #C4ABFF;
+    --lav-3: #EDE9FE;
+    --lav-4: #F5F3FF;
+    --cream: #F7F6F1;
+    --ink: #1A1A2E;
+    --muted: #6B7280;
+    --gray: #444746;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; background: var(--cream); color: var(--ink);
+    font-family: Lato, Calibri, Arial, sans-serif; font-size: 15px; line-height: 1.55; }
+  nav { background: var(--violet-1); color: #fff; padding: 12px 40px;
+    font-family: Poppins, Arial, sans-serif; font-size: 13px; display: flex;
+    gap: 20px; align-items: center; }
+  nav a { text-decoration: none; }
+  .wrap { max-width: 1080px; margin: 0 auto; padding: 48px 40px 80px; }
+  h1 { font-family: "Playfair Display", Georgia, serif; font-size: 40px; line-height: 1.15;
+    font-weight: 700; color: var(--violet-1); margin: 0 0 8px; }
+  h2 { font-family: Poppins, Arial, sans-serif; font-size: 22px; color: var(--violet-1);
+    margin: 48px 0 12px; border-bottom: 2px solid var(--violet-1); padding-bottom: 6px; }
+  .kicker { color: var(--muted); font-size: 13px; text-transform: uppercase;
+    letter-spacing: .08em; font-family: Poppins, Arial, sans-serif; font-weight: 600; }
+  .lede { color: var(--gray); font-size: 17px; max-width: 720px; margin: 14px 0 28px; }
+  .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+    gap: 20px; margin-top: 18px; }
+  .card { background: #fff; border: 1px solid var(--lav-1); border-radius: 10px;
+    padding: 24px 26px; text-decoration: none; color: var(--ink); display: block;
+    transition: transform .12s ease, box-shadow .12s ease, border-color .12s ease; }
+  .card:hover { transform: translateY(-2px); box-shadow: 0 10px 24px rgba(79,49,244,.14);
+    border-color: var(--violet-1); }
+  .card .tag { display: inline-block; background: var(--violet-1); color: #fff;
+    font-family: Poppins, Arial, sans-serif; font-size: 11px; font-weight: 600;
+    padding: 3px 10px; border-radius: 10px; text-transform: uppercase; letter-spacing: .04em; }
+  .card h3 { font-family: Poppins, Arial, sans-serif; font-size: 20px; color: var(--violet-1);
+    margin: 12px 0 6px; }
+  .card p { color: var(--gray); font-size: 14px; margin: 6px 0 14px; }
+  .card ul { margin: 0 0 14px; padding-left: 18px; font-size: 13px; color: var(--gray); }
+  .card li { margin: 2px 0; }
+  .card .cta { color: var(--violet-1); font-family: Poppins, Arial, sans-serif;
+    font-weight: 600; font-size: 14px; }
+  .card .cta::after { content: " →"; }
+  .meta-bar { background: #fff; border: 1px solid var(--lav-1); border-radius: 10px;
+    padding: 18px 22px; display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 14px; margin: 28px 0 0; }
+  .meta-bar .k { color: var(--muted); font-size: 11px; font-family: Poppins, Arial, sans-serif;
+    text-transform: uppercase; letter-spacing: .06em; font-weight: 600; }
+  .meta-bar .v { color: var(--ink); font-size: 14px; margin-top: 2px; }
+  .callout { background: var(--lav-4); border-left: 4px solid var(--violet-2);
+    padding: 14px 18px; border-radius: 4px; margin: 18px 0; font-size: 14px; color: var(--ink); }
+  .steps { counter-reset: step; list-style: none; padding: 0; margin: 10px 0 0; }
+  .steps li { position: relative; padding: 14px 16px 14px 52px; background: #fff;
+    border: 1px solid var(--lav-1); border-radius: 8px; margin-bottom: 10px; counter-increment: step; }
+  .steps li::before { content: counter(step); position: absolute; left: 14px; top: 14px;
+    width: 26px; height: 26px; background: var(--violet-1); color: #fff;
+    border-radius: 50%; font-family: Poppins, Arial, sans-serif; font-weight: 700;
+    font-size: 13px; display: flex; align-items: center; justify-content: center; }
+  code { background: var(--lav-4); padding: 1px 6px; border-radius: 3px;
+    font-family: "SFMono-Regular", Consolas, monospace; font-size: 12px; color: var(--violet-1); }
+  .foot { margin-top: 64px; padding-top: 14px; border-top: 1px solid var(--lav-1);
+    color: var(--muted); font-size: 12px; text-align: center; }
+  .hdr-bar { height: 6px; background: var(--violet-1); border-radius: 3px; margin-bottom: 22px; }
+</style>
+</head>
+<body>
+<nav>
+  <a href="index.html" style="color:#fff;font-weight:700;letter-spacing:.02em;">CES · SF Automation Asks</a>
+  <span style="opacity:.5;">|</span>
+  <a href="index.html" style="color:#fff;font-weight:700;border-bottom:2px solid #fff;padding-bottom:2px;">Overview</a>
+  <a href="opportunity.html" style="color:#EDE9FE;">Opportunity</a>
+  <a href="opportunity-product.html" style="color:#EDE9FE;">Opportunity Product</a>
+</nav>
+
+<div class="wrap">
+  <div class="hdr-bar"></div>
+  <div class="kicker">Commercial Execution System — Salesforce Admin Request</div>
+  <h1>Salesforce Automation Asks</h1>
+  <p class="lede">Two flow-chart specs describing the Salesforce automations we need built to support the Vi commercial execution lifecycle. Each page is a self-contained spec for a single object — send to admins, print to PDF, or bookmark for review.</p>
+
+  <div class="meta-bar">
+    <div><div class="k">Owner</div><div class="v">Aidan Meyer (Vi)</div></div>
+    <div><div class="k">Source</div><div class="v">Automations tab, source sheet</div></div>
+    <div><div class="k">Objects in scope</div><div class="v">Opportunity, Opportunity Product</div></div>
+    <div><div class="k">Last updated</div><div class="v">April 2026</div></div>
+  </div>
+
+  <h2>Specs by Object</h2>
+  <div class="cards">
+    <a class="card" href="opportunity.html">
+      <span class="tag">Object 1</span>
+      <h3>Opportunity</h3>
+      <p>Lifecycle router and creation flows: Pilot → Post-Pilot → Renewal, and Full-Term → Renewal. Covers field inheritance, calculation rules, visibility logic, and the Opportunity Name formula.</p>
+      <ul>
+        <li>Master lifecycle router (3 flows)</li>
+        <li>19 auto-inherited fields</li>
+        <li>10 calculation / delta rules</li>
+        <li>Field visibility by Revenue Type</li>
+      </ul>
+      <span class="cta">View flow chart</span>
+    </a>
+
+    <a class="card" href="opportunity-product.html">
+      <span class="tag">Object 2</span>
+      <h3>Opportunity Product</h3>
+      <p>Child-record behavior: auto-clone on new Opp creation, date derivation from parent, cascade of parent field changes, monthly MRR snapshot, and the Vi Platform usage connector.</p>
+      <ul>
+        <li>Auto-clone from prior Opp (excl. One-Time Fees)</li>
+        <li>Cascade from parent Opp</li>
+        <li>Monthly Product MRR Snap</li>
+        <li>Vi Platform usage integration</li>
+      </ul>
+      <span class="cta">View flow chart</span>
+    </a>
+  </div>
+
+  <h2>How to Read the Diagrams</h2>
+  <div class="callout">
+    Each flow chart uses the same visual language:
+    <ul>
+      <li><strong>Violet pill</strong> — trigger / entry point</li>
+      <li><strong>Violet diamond</strong> — decision / branching condition</li>
+      <li><strong>Lavender box</strong> — action, field set, or inherited value</li>
+      <li><strong>Purple box</strong> — calculation or derived field</li>
+      <li><strong>Green pill</strong> — end state</li>
+      <li><strong>Amber box</strong> — external system (Vi Platform)</li>
+    </ul>
+  </div>
+
+  <h2>How This Was Built</h2>
+  <ol class="steps">
+    <li>Pulled every row from the Automations tab of the source sheet.</li>
+    <li>Filtered for <code>Object = Opportunity</code> and <code>Object = Opportunity Product</code> — those are the only two in scope for this admin ticket.</li>
+    <li>Grouped rows by Parent Goal, then translated the narrative cells into trigger → action sequences.</li>
+    <li>Rendered each sequence as a flow chart (Mermaid), grouped by sub-flow so admins can scope tickets individually.</li>
+  </ol>
+
+  <h2>Open Questions</h2>
+  <p>Both pages end with an "Open Questions" section that flags decisions the admins need from us before build. Review those first — the answers change the shape of the Flow/Apex work.</p>
+
+  <div class="foot">Confidential and proprietary. Copyrights © by VI. All rights reserved.</div>
+</div>
+</body>
+</html>

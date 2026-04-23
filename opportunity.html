@@ -1,0 +1,369 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>Opportunity Automations — Flow Chart</title>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+<style>
+  :root {
+    --violet-1: #4F31F4;
+    --violet-2: #7058F5;
+    --violet-3: #7669E4;
+    --lav-1: #C4B5FD;
+    --lav-2: #C4ABFF;
+    --lav-3: #EDE9FE;
+    --lav-4: #F5F3FF;
+    --cream: #F7F6F1;
+    --ink: #1A1A2E;
+    --muted: #6B7280;
+    --gray: #444746;
+    --success: #22C55E;
+    --warn: #F59E0B;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; background: var(--cream); color: var(--ink);
+    font-family: Lato, Calibri, Arial, sans-serif; font-size: 14px; line-height: 1.5; }
+  .wrap { max-width: 1320px; margin: 0 auto; padding: 32px 40px 64px; }
+  h1, h2, h3 { font-family: Poppins, Arial, Helvetica, sans-serif; color: var(--violet-1); margin: 0 0 8px; }
+  h1 { font-family: "Playfair Display", Georgia, serif; font-size: 30px; line-height: 1.2; font-weight: 700; }
+  h2 { font-size: 20px; margin: 40px 0 12px; border-bottom: 2px solid var(--violet-1); padding-bottom: 6px; }
+  h3 { font-size: 15px; color: var(--violet-2); margin-top: 20px; }
+  .subtitle { color: var(--muted); font-size: 13px; margin-bottom: 6px; }
+  .meta { color: var(--gray); font-size: 13px; margin-bottom: 4px; }
+  .hdr-bar { height: 6px; background: var(--violet-1); border-radius: 3px; margin-bottom: 18px; }
+  .legend { display: flex; gap: 18px; margin: 12px 0 0; flex-wrap: wrap; font-size: 12px;
+    background: #fff; border: 1px solid var(--lav-1); border-radius: 6px; padding: 10px 14px; }
+  .legend-item { display: flex; align-items: center; gap: 8px; }
+  .swatch { width: 14px; height: 14px; border-radius: 3px; border: 1px solid rgba(0,0,0,.1); }
+  .diagram { background: #fff; border: 1px solid var(--lav-1); border-radius: 8px;
+    padding: 20px; margin: 14px 0 10px; overflow-x: auto; }
+  .mermaid { font-family: Poppins, Arial, sans-serif; }
+  .callout { background: var(--lav-4); border-left: 4px solid var(--violet-2);
+    padding: 10px 14px; border-radius: 4px; margin: 10px 0; font-size: 13px; }
+  code { background: var(--lav-4); padding: 1px 5px; border-radius: 3px;
+    font-family: "SFMono-Regular", Consolas, monospace; font-size: 12px; color: var(--violet-1); }
+  ul { margin: 6px 0 0; padding-left: 20px; }
+  li { margin: 2px 0; }
+  .foot { margin-top: 48px; padding-top: 12px; border-top: 1px solid var(--lav-1);
+    color: var(--muted); font-size: 11px; text-align: center; }
+  @media print {
+    body { background: #fff; }
+    .wrap { padding: 16px; }
+    .diagram { break-inside: avoid; }
+  }
+</style>
+</head>
+<body>
+<nav style="background:#4F31F4;color:#fff;padding:12px 40px;font-family:Poppins,Arial,sans-serif;font-size:13px;display:flex;gap:20px;align-items:center;">
+  <a href="index.html" style="color:#fff;text-decoration:none;font-weight:700;letter-spacing:.02em;">CES · SF Automation Asks</a>
+  <span style="opacity:.5;">|</span>
+  <a href="index.html" style="color:#EDE9FE;text-decoration:none;">Overview</a>
+  <a href="opportunity.html" style="color:#fff;text-decoration:none;font-weight:700;border-bottom:2px solid #fff;padding-bottom:2px;">Opportunity</a>
+  <a href="opportunity-product.html" style="color:#EDE9FE;text-decoration:none;">Opportunity Product</a>
+</nav>
+<div class="wrap">
+  <div class="hdr-bar"></div>
+  <div class="subtitle">Commercial Execution System — Salesforce Admin Request</div>
+  <h1>Opportunity Automations — Flow Chart</h1>
+  <div class="meta">Owner: Aidan Meyer (Vi) &nbsp;·&nbsp; Scope: <strong>Opportunity object only</strong> &nbsp;·&nbsp; Source: Automations tab, Column B = "Opportunity"</div>
+  <div class="legend">
+    <div class="legend-item"><span class="swatch" style="background:#4F31F4"></span> Trigger / Start</div>
+    <div class="legend-item"><span class="swatch" style="background:#7058F5"></span> Decision</div>
+    <div class="legend-item"><span class="swatch" style="background:#EDE9FE;border-color:#C4B5FD"></span> Action / Process</div>
+    <div class="legend-item"><span class="swatch" style="background:#C4ABFF"></span> Calculation</div>
+    <div class="legend-item"><span class="swatch" style="background:#22C55E"></span> End State</div>
+  </div>
+
+  <h2>1. Master Flow — Opportunity Lifecycle Router</h2>
+  <p>Entry point: any Opportunity transitioning to <code>Stage = Closed Won</code>. The router reads <code>Revenue Type</code> and forks into one of three sub-flows.</p>
+  <div class="diagram">
+<pre class="mermaid">
+flowchart TD
+    START(["Prior Opp: Stage &rarr; Closed Won"]):::trigger
+    DEC{"Prior Opp<br/>Revenue Type?"}:::decision
+    F_A1[["Flow A1<br/>Pilot &rarr; Post-Pilot"]]:::subflow
+    F_A2[["Flow A2<br/>Post-Pilot &rarr; Renewal"]]:::subflow
+    F_B[["Flow B<br/>Full-Term / Renewal &rarr; Renewal"]]:::subflow
+    END1(["New Opp Created<br/>Stage = Negotiation"]):::endNode
+
+    START --> DEC
+    DEC -- "Pilot" --> F_A1
+    DEC -- "Post Pilot" --> F_A2
+    DEC -- "Full Term  OR  Renewal" --> F_B
+    F_A1 --> END1
+    F_A2 --> END1
+    F_B --> END1
+
+    classDef trigger fill:#4F31F4,stroke:#4F31F4,color:#fff,font-weight:bold
+    classDef decision fill:#7058F5,stroke:#7058F5,color:#fff,font-weight:bold
+    classDef subflow fill:#EDE9FE,stroke:#4F31F4,color:#1A1A2E,stroke-width:2px
+    classDef endNode fill:#22C55E,stroke:#22C55E,color:#fff,font-weight:bold
+</pre>
+  </div>
+
+  <h2>2. Sub-Flow A1 — Pilot &rarr; Post-Pilot</h2>
+  <div class="diagram">
+<pre class="mermaid">
+flowchart TD
+    T1(["TRIGGER<br/>Prior.Stage = Closed Won<br/>AND Prior.Revenue Type = Pilot"]):::trigger
+    A1["Create new Opportunity record"]:::action
+    A2["Clone Opp Products from Prior Opp<br/>(exclude One-Time Fees)"]:::action
+    A3["Inherit fields from Prior Opp<br/>(Account, Contacts, Address, ICP,<br/>Lead Source, Payment, Notice Days...)"]:::action
+    A4["Set Stage = Negotiation"]:::action
+    A5["Set Revenue Type = Post Pilot"]:::action
+    A6["Set Deal Motion = Renewal"]:::action
+    A7["Set Close Date = Prior.Pilot End Date"]:::action
+    A8["Set Contract Start Date = Prior.Pilot End Date + 1"]:::action
+    A9["Set Contract End Date = Prior.Contract End Date"]:::action
+    A10["Set Opportunity Name:<br/>[Account] - [Products] - Post Pilot"]:::action
+    A11["Link Parent Opportunity &rarr; Prior Opp"]:::action
+    C1["Run Calculation Rules<br/>(see Section 5)"]:::calc
+    E1(["Post-Pilot Opp Ready"]):::endNode
+
+    T1 --> A1 --> A2 --> A3 --> A4 --> A5 --> A6
+    A6 --> A7 --> A8 --> A9 --> A10 --> A11 --> C1 --> E1
+
+    classDef trigger fill:#4F31F4,stroke:#4F31F4,color:#fff,font-weight:bold
+    classDef action fill:#EDE9FE,stroke:#C4B5FD,color:#1A1A2E
+    classDef calc fill:#C4ABFF,stroke:#7058F5,color:#1A1A2E,font-weight:bold
+    classDef endNode fill:#22C55E,stroke:#22C55E,color:#fff,font-weight:bold
+</pre>
+  </div>
+
+  <h2>3. Sub-Flow A2 — Post-Pilot &rarr; Renewal</h2>
+  <div class="diagram">
+<pre class="mermaid">
+flowchart TD
+    T2(["TRIGGER<br/>Prior.Stage = Closed Won<br/>AND Prior.Revenue Type = Post Pilot"]):::trigger
+    B1["Create new Opportunity record"]:::action
+    B2["Clone Opp Products from Prior Opp<br/>(exclude One-Time Fees)"]:::action
+    B3["Inherit fields from Prior Opp"]:::action
+    B4["Set Stage = Negotiation"]:::action
+    B5["Set Revenue Type = Renewal"]:::action
+    B6["Set Deal Motion = Renewal"]:::action
+    B7["Set Close Date = Prior.Contract End Date"]:::action
+    B8["Set Contract Start Date = Prior.Contract End Date + 1"]:::action
+    B9["Set Contract End Date =<br/>Contract Start Date + Renewal Period (Days)"]:::action
+    B10["Set Opportunity Name:<br/>[Account] - [Products] - Renewal"]:::action
+    B11["Link Parent Opportunity &rarr; Prior Opp"]:::action
+    C2["Run Calculation Rules<br/>(see Section 5)"]:::calc
+    E2(["Renewal Opp Ready"]):::endNode
+
+    T2 --> B1 --> B2 --> B3 --> B4 --> B5 --> B6
+    B6 --> B7 --> B8 --> B9 --> B10 --> B11 --> C2 --> E2
+
+    classDef trigger fill:#4F31F4,stroke:#4F31F4,color:#fff,font-weight:bold
+    classDef action fill:#EDE9FE,stroke:#C4B5FD,color:#1A1A2E
+    classDef calc fill:#C4ABFF,stroke:#7058F5,color:#1A1A2E,font-weight:bold
+    classDef endNode fill:#22C55E,stroke:#22C55E,color:#fff,font-weight:bold
+</pre>
+  </div>
+
+  <h2>4. Sub-Flow B — Full-Term / Renewal &rarr; Renewal</h2>
+  <div class="diagram">
+<pre class="mermaid">
+flowchart TD
+    T3(["TRIGGER<br/>Prior.Stage = Closed Won<br/>AND Prior.Revenue Type IN (Full Term, Renewal)"]):::trigger
+    D1["Create new Opportunity record"]:::action
+    D2["Clone Opp Products from Prior Opp<br/>(exclude One-Time Fees)"]:::action
+    D3["Inherit fields from Prior Opp"]:::action
+    D4["Set Stage = Negotiation"]:::action
+    D5["Set Revenue Type = Renewal"]:::action
+    D6["Set Deal Motion = Renewal"]:::action
+    D7["Set Close Date = Prior.Contract End Date"]:::action
+    D8["Set Contract Start Date = Prior.Contract End Date + 1"]:::action
+    D9["Set Contract End Date =<br/>Contract Start Date + Renewal Period (Days)"]:::action
+    D10["Set Opportunity Name:<br/>[Account] - [Products] - Renewal"]:::action
+    D11["Link Parent Opportunity &rarr; Prior Opp"]:::action
+    C3["Run Calculation Rules<br/>(see Section 5)"]:::calc
+    E3(["Renewal Opp Ready"]):::endNode
+
+    T3 --> D1 --> D2 --> D3 --> D4 --> D5 --> D6
+    D6 --> D7 --> D8 --> D9 --> D10 --> D11 --> C3 --> E3
+
+    classDef trigger fill:#4F31F4,stroke:#4F31F4,color:#fff,font-weight:bold
+    classDef action fill:#EDE9FE,stroke:#C4B5FD,color:#1A1A2E
+    classDef calc fill:#C4ABFF,stroke:#7058F5,color:#1A1A2E,font-weight:bold
+    classDef endNode fill:#22C55E,stroke:#22C55E,color:#fff,font-weight:bold
+</pre>
+  </div>
+
+  <h2>5. Calculation Rules — Recalculation Flow</h2>
+  <p>These recalculate on Opportunity insert/update and on any change to related Opportunity Products.</p>
+  <div class="diagram">
+<pre class="mermaid">
+flowchart LR
+    TRIG(["Opp insert/update<br/>OR Opp Product change"]):::trigger
+
+    subgraph OppProducts["From Opportunity Products (aggregate)"]
+      MER["Monthly Expected Recurring<br/>= SUM(Actual Sales Price)<br/>WHERE Product Type = Tech Fees"]:::calc
+      MERM["Monthly Expected Recurring - Media<br/>= SUM(Actual Sales Price)<br/>WHERE Product Type = Media Spend"]:::calc
+      OTF["One-time / Onboarding Fees<br/>= SUM(Actual Sales Price)<br/>WHERE Product Type = One-time"]:::calc
+    end
+
+    subgraph Derived["Derived on this Opp"]
+      TTFR["Total Tech Fees Recurring Revenue<br/>= MER × (Pilot Duration if Pilot<br/>else Contract Duration)"]:::calc
+      TERM["Total Expected Recurring - Media<br/>= MERM × Contract Duration"]:::calc
+      TER["Total Expected Revenue<br/>= Sum of all streams"]:::calc
+    end
+
+    subgraph PriorOpp["From Prior Opp"]
+      MRRUP["MRR Up for Renewal<br/>= SUM(prior Opp Tech Fees MRR)"]:::calc
+      TMRR["Target MRR for Renewal<br/>= SUM(prior Opp Post POC Sales Price)"]:::calc
+    end
+
+    subgraph Deltas["Delta calculations"]
+      RD["Renewal Delta<br/>= MER - MRR Up for Renewal"]:::calcNew
+      TRD["Target Renewal Delta<br/>= MER - Target MRR for Renewal"]:::calcNew
+    end
+
+    TRIG --> MER
+    TRIG --> MERM
+    TRIG --> OTF
+    TRIG --> MRRUP
+    TRIG --> TMRR
+    MER --> TTFR
+    MERM --> TERM
+    TTFR --> TER
+    TERM --> TER
+    OTF --> TER
+    MER --> RD
+    MRRUP --> RD
+    MER --> TRD
+    TMRR --> TRD
+
+    classDef trigger fill:#4F31F4,stroke:#4F31F4,color:#fff,font-weight:bold
+    classDef calc fill:#EDE9FE,stroke:#C4B5FD,color:#1A1A2E
+    classDef calcNew fill:#C4ABFF,stroke:#7058F5,color:#1A1A2E,font-weight:bold
+</pre>
+  </div>
+
+  <h2>6. Field Inheritance Map — Prior Opp &rarr; New Opp</h2>
+  <div class="diagram">
+<pre class="mermaid">
+flowchart LR
+    P[("Prior Opportunity")]:::source
+
+    subgraph Inherited["Mirrored 1:1 onto New Opp"]
+      direction TB
+      I1["Account Name"]:::inh
+      I2["AM Co-Owner"]:::inh
+      I3["Primary Contact"]:::inh
+      I4["Billing Contact"]:::inh
+      I5["Signatory Contact Details"]:::inh
+      I6["Billing Address"]:::inh
+      I7["Lead Source"]:::inh
+      I8["Strategic Customer / Value"]:::inh
+      I9["Gross Margin"]:::inh
+      I10["ICP"]:::inh
+      I11["Payment Method"]:::inh
+      I12["Auto-Renewal Notice Days"]:::inh
+      I13["Opt-Out Notice (Days)"]:::inh
+      I14["Renewal Period (Days)"]:::inh
+    end
+
+    N[("New Opportunity")]:::target
+
+    P --> Inherited --> N
+
+    classDef source fill:#4F31F4,stroke:#4F31F4,color:#fff,font-weight:bold
+    classDef target fill:#22C55E,stroke:#22C55E,color:#fff,font-weight:bold
+    classDef inh fill:#EDE9FE,stroke:#C4B5FD,color:#1A1A2E
+</pre>
+  </div>
+
+  <h2>7. Opportunity Name Formula</h2>
+  <div class="diagram">
+<pre class="mermaid">
+flowchart TD
+    N1(["New Opp created"]):::trigger
+    N2["Pull Account Name"]:::action
+    N3["Pull Product list<br/>(exclude: One-time fees,<br/>Vi Activate - Media Spend)"]:::action
+    N4["Pull Revenue Type"]:::action
+    N5{"Duplicate name<br/>on Account?"}:::decision
+    N6["Name = [Account] - [Products] - [Revenue Type]"]:::action
+    N7["Append numeric suffix<br/>(e.g. ' - 2', ' - 3')"]:::action
+    N8(["Opportunity Name set"]):::endNode
+
+    N1 --> N2 --> N3 --> N4 --> N5
+    N5 -- No --> N6 --> N8
+    N5 -- Yes --> N6 --> N7 --> N8
+
+    classDef trigger fill:#4F31F4,stroke:#4F31F4,color:#fff,font-weight:bold
+    classDef decision fill:#7058F5,stroke:#7058F5,color:#fff,font-weight:bold
+    classDef action fill:#EDE9FE,stroke:#C4B5FD,color:#1A1A2E
+    classDef endNode fill:#22C55E,stroke:#22C55E,color:#fff,font-weight:bold
+</pre>
+  </div>
+
+  <h2>8. Field Visibility by Revenue Type</h2>
+  <div class="diagram">
+<pre class="mermaid">
+flowchart LR
+    RT{"Revenue Type on<br/>this Opportunity"}:::decision
+
+    subgraph Pilot["If Revenue Type = Pilot"]
+      direction TB
+      P1["SHOW: Post-Pilot Details section"]:::show
+      P2["SHOW: Monthly Expected Recurring - Post Pilot"]:::show
+      P3["HIDE: MRR Up for Renewal"]:::hide
+      P4["HIDE: Target MRR for Renewal"]:::hide
+      P5["HIDE: Renewal Delta, Target Renewal Delta"]:::hide
+    end
+
+    subgraph PostPilot["If Revenue Type = Post Pilot"]
+      direction TB
+      PP1["HIDE: Post-Pilot Details section"]:::hide
+      PP2["SHOW: MRR Up for Renewal"]:::show
+      PP3["SHOW: Target MRR for Renewal"]:::show
+      PP4["SHOW: Renewal Delta, Target Renewal Delta"]:::show
+    end
+
+    subgraph Other["If Revenue Type = Full Term / Renewal"]
+      direction TB
+      O1["HIDE: Post-Pilot Details section"]:::hide
+      O2["SHOW: MRR Up for Renewal"]:::show
+      O3["HIDE: Target MRR for Renewal"]:::hide
+      O4["SHOW: Renewal Delta, Target Renewal Delta"]:::show
+    end
+
+    RT -- Pilot --> Pilot
+    RT -- "Post Pilot" --> PostPilot
+    RT -- "Full Term / Renewal" --> Other
+
+    classDef decision fill:#7058F5,stroke:#7058F5,color:#fff,font-weight:bold
+    classDef show fill:#EDE9FE,stroke:#22C55E,color:#1A1A2E
+    classDef hide fill:#F5F3FF,stroke:#EF4444,color:#6B7280
+</pre>
+  </div>
+
+  <h2>9. Open Questions for SF Admin Review</h2>
+  <ul>
+    <li>Should Opportunity Owner switch from AE &rarr; AM when the new Opp is auto-created?</li>
+    <li>Forecast Category on auto-created Opps — retain SF default, or force a specific value?</li>
+    <li>If prior Opp has zero cloneable products (after excluding One-Time Fees), still create the new Opp or log an exception?</li>
+    <li>Order of precedence if <code>Renewal Period (Days)</code> is blank on the prior Opp.</li>
+  </ul>
+
+  <div class="foot">Confidential and proprietary. Copyrights © by VI. All rights reserved.</div>
+</div>
+
+<script>
+  mermaid.initialize({
+    startOnLoad: true,
+    theme: 'base',
+    themeVariables: {
+      fontFamily: 'Poppins, Arial, sans-serif',
+      primaryColor: '#EDE9FE',
+      primaryTextColor: '#1A1A2E',
+      primaryBorderColor: '#C4B5FD',
+      lineColor: '#4F31F4',
+      tertiaryColor: '#F5F3FF',
+      clusterBkg: '#F7F6F1',
+      clusterBorder: '#C4B5FD'
+    },
+    flowchart: { curve: 'basis', htmlLabels: true, useMaxWidth: true }
+  });
+</script>
+</body>
+</html>

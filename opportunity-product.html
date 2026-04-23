@@ -1,0 +1,455 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>Opportunity Product Automations — Flow Chart</title>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+<style>
+  :root {
+    --violet-1: #4F31F4;
+    --violet-2: #7058F5;
+    --violet-3: #7669E4;
+    --lav-1: #C4B5FD;
+    --lav-2: #C4ABFF;
+    --lav-3: #EDE9FE;
+    --lav-4: #F5F3FF;
+    --cream: #F7F6F1;
+    --ink: #1A1A2E;
+    --muted: #6B7280;
+    --gray: #444746;
+    --success: #22C55E;
+    --warn: #F59E0B;
+    --err: #EF4444;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; background: var(--cream); color: var(--ink);
+    font-family: Lato, Calibri, Arial, sans-serif; font-size: 14px; line-height: 1.5; }
+  .wrap { max-width: 1320px; margin: 0 auto; padding: 32px 40px 64px; }
+  h1, h2, h3 { font-family: Poppins, Arial, Helvetica, sans-serif; color: var(--violet-1); margin: 0 0 8px; }
+  h1 { font-family: "Playfair Display", Georgia, serif; font-size: 30px; line-height: 1.2; font-weight: 700; }
+  h2 { font-size: 20px; margin: 40px 0 12px; border-bottom: 2px solid var(--violet-1); padding-bottom: 6px; }
+  h3 { font-size: 15px; color: var(--violet-2); margin-top: 20px; }
+  .subtitle { color: var(--muted); font-size: 13px; margin-bottom: 6px; }
+  .meta { color: var(--gray); font-size: 13px; margin-bottom: 4px; }
+  .hdr-bar { height: 6px; background: var(--violet-1); border-radius: 3px; margin-bottom: 18px; }
+  .legend { display: flex; gap: 18px; margin: 12px 0 0; flex-wrap: wrap; font-size: 12px;
+    background: #fff; border: 1px solid var(--lav-1); border-radius: 6px; padding: 10px 14px; }
+  .legend-item { display: flex; align-items: center; gap: 8px; }
+  .swatch { width: 14px; height: 14px; border-radius: 3px; border: 1px solid rgba(0,0,0,.1); }
+  .diagram { background: #fff; border: 1px solid var(--lav-1); border-radius: 8px;
+    padding: 20px; margin: 14px 0 10px; overflow-x: auto; }
+  .mermaid { font-family: Poppins, Arial, sans-serif; }
+  .callout { background: var(--lav-4); border-left: 4px solid var(--violet-2);
+    padding: 10px 14px; border-radius: 4px; margin: 10px 0; font-size: 13px; }
+  code { background: var(--lav-4); padding: 1px 5px; border-radius: 3px;
+    font-family: "SFMono-Regular", Consolas, monospace; font-size: 12px; color: var(--violet-1); }
+  ul { margin: 6px 0 0; padding-left: 20px; }
+  li { margin: 2px 0; }
+  .foot { margin-top: 48px; padding-top: 12px; border-top: 1px solid var(--lav-1);
+    color: var(--muted); font-size: 11px; text-align: center; }
+  @media print {
+    body { background: #fff; }
+    .wrap { padding: 16px; }
+    .diagram { break-inside: avoid; }
+  }
+</style>
+</head>
+<body>
+<nav style="background:#4F31F4;color:#fff;padding:12px 40px;font-family:Poppins,Arial,sans-serif;font-size:13px;display:flex;gap:20px;align-items:center;">
+  <a href="index.html" style="color:#fff;text-decoration:none;font-weight:700;letter-spacing:.02em;">CES · SF Automation Asks</a>
+  <span style="opacity:.5;">|</span>
+  <a href="index.html" style="color:#EDE9FE;text-decoration:none;">Overview</a>
+  <a href="opportunity.html" style="color:#EDE9FE;text-decoration:none;">Opportunity</a>
+  <a href="opportunity-product.html" style="color:#fff;text-decoration:none;font-weight:700;border-bottom:2px solid #fff;padding-bottom:2px;">Opportunity Product</a>
+</nav>
+<div class="wrap">
+  <div class="hdr-bar"></div>
+  <div class="subtitle">Commercial Execution System — Salesforce Admin Request</div>
+  <h1>Opportunity Product Automations — Flow Chart</h1>
+  <div class="meta">Owner: Aidan Meyer (Vi) &nbsp;·&nbsp; Scope: <strong>Opportunity Product object only</strong> &nbsp;·&nbsp; Source: Automations tab, Column B = "Opportunity Product"</div>
+  <div class="legend">
+    <div class="legend-item"><span class="swatch" style="background:#4F31F4"></span> Trigger / Start</div>
+    <div class="legend-item"><span class="swatch" style="background:#7058F5"></span> Decision</div>
+    <div class="legend-item"><span class="swatch" style="background:#EDE9FE;border-color:#C4B5FD"></span> Action / Inherit</div>
+    <div class="legend-item"><span class="swatch" style="background:#C4ABFF"></span> Calculation / Derivation</div>
+    <div class="legend-item"><span class="swatch" style="background:#F59E0B"></span> External system</div>
+    <div class="legend-item"><span class="swatch" style="background:#22C55E"></span> End state</div>
+  </div>
+
+  <h2>1. Master Flow — Opportunity Product Event Router</h2>
+  <p>Opp Product records react to three distinct events: (a) parent Opp auto-created via lifecycle flow, (b) parent Opp field changes that should cascade, (c) scheduled monthly MRR snapshot.</p>
+  <div class="diagram">
+<pre class="mermaid">
+flowchart TD
+    START(["Event source"]):::trigger
+    DEC{"Event type?"}:::decision
+    F1[["Flow 1<br/>Auto-clone Opp Products onto new Opp"]]:::subflow
+    F2[["Flow 2<br/>Cascade parent Opp changes to child Products"]]:::subflow
+    F3[["Flow 3<br/>Monthly Product MRR Snapshot"]]:::subflow
+    F4[["Flow 4<br/>Vi Platform usage connector"]]:::subflow
+    END1(["Opp Products synced"]):::endNode
+
+    START --> DEC
+    DEC -- "New Opp auto-created<br/>(from Opp lifecycle flow)" --> F1
+    DEC -- "Parent Opp field changed" --> F2
+    DEC -- "Scheduled: monthly" --> F3
+    DEC -- "External: usage reading" --> F4
+    F1 --> END1
+    F2 --> END1
+    F3 --> END1
+    F4 --> END1
+
+    classDef trigger fill:#4F31F4,stroke:#4F31F4,color:#fff,font-weight:bold
+    classDef decision fill:#7058F5,stroke:#7058F5,color:#fff,font-weight:bold
+    classDef subflow fill:#EDE9FE,stroke:#4F31F4,color:#1A1A2E,stroke-width:2px
+    classDef endNode fill:#22C55E,stroke:#22C55E,color:#fff,font-weight:bold
+</pre>
+  </div>
+
+  <h2>2. Flow 1 — Auto-Clone Opp Products onto New Opportunity</h2>
+  <div class="callout">
+    <strong>Context:</strong> When the Opportunity lifecycle flow (Pilot&rarr;Post-Pilot, Post-Pilot&rarr;Renewal, Full-Term/Renewal&rarr;Renewal) creates a new Opp, clone each related Opp Product from the prior Opp.
+  </div>
+  <div class="diagram">
+<pre class="mermaid">
+flowchart TD
+    T1(["TRIGGER<br/>New Opp created via lifecycle flow"]):::trigger
+    Q1["Query Opp Products on Prior Opp"]:::action
+    FILTER{"Product Type =<br/>One-Time Fee?"}:::decision
+    SKIP["Skip (do not clone)"]:::skip
+    LOOP[/"For each eligible Opp Product"/]:::loopNode
+    CREATE["Create new Opp Product<br/>linked to new Opp"]:::action
+
+    subgraph Inherit["Inherit from Prior Opp Product"]
+      direction TB
+      IH1["Product Name"]:::inh
+      IH2["Product (Product2 lookup)"]:::inh
+      IH3["Quantity"]:::inh
+      IH4["Launch Date"]:::inh
+      IH5["AM Owner"]:::inh
+    end
+
+    subgraph Derive["Derive from Parent Opportunity"]
+      direction TB
+      DR1["Revenue Type<br/>(editable after)"]:::calc
+      DR2["Deal Motion<br/>(editable after)"]:::calc
+      DR3["Auto-Renewal"]:::calc
+      DR4["Opt-Out Deadline<br/>= Opp.Opt-Out Notice Date"]:::calc
+      DR5["Owner Expiration Notice<br/>= Opp.Renewal Notice Date"]:::calc
+    end
+
+    DATE_FLOW[["Go to Date Derivation<br/>(Flow 1a)"]]:::subflow
+    STATUS["Set Product Status<br/>(default: Pending Onboarding)"]:::action
+    NAME["Generate Product Name:<br/>[Account Name] - [Product Name]<br/>+ External ID"]:::action
+    END1(["New Opp Product ready"]):::endNode
+
+    T1 --> Q1 --> FILTER
+    FILTER -- Yes --> SKIP
+    FILTER -- No --> LOOP --> CREATE
+    CREATE --> Inherit
+    CREATE --> Derive
+    Inherit --> DATE_FLOW
+    Derive --> DATE_FLOW
+    DATE_FLOW --> STATUS --> NAME --> END1
+
+    classDef trigger fill:#4F31F4,stroke:#4F31F4,color:#fff,font-weight:bold
+    classDef decision fill:#7058F5,stroke:#7058F5,color:#fff,font-weight:bold
+    classDef action fill:#EDE9FE,stroke:#C4B5FD,color:#1A1A2E
+    classDef calc fill:#C4ABFF,stroke:#7058F5,color:#1A1A2E,font-weight:bold
+    classDef inh fill:#EDE9FE,stroke:#C4B5FD,color:#1A1A2E
+    classDef skip fill:#F5F3FF,stroke:#EF4444,color:#6B7280
+    classDef loopNode fill:#F7F6F1,stroke:#4F31F4,color:#1A1A2E,font-style:italic
+    classDef subflow fill:#EDE9FE,stroke:#4F31F4,color:#1A1A2E,stroke-width:2px
+    classDef endNode fill:#22C55E,stroke:#22C55E,color:#fff,font-weight:bold
+</pre>
+  </div>
+
+  <h2>3. Flow 1a — Start Date / End Date Derivation</h2>
+  <p>Opp Product start and end dates depend on the <strong>parent Opp's Revenue Type</strong>.</p>
+  <div class="diagram">
+<pre class="mermaid">
+flowchart TD
+    T2(["Trigger: Opp Product created OR<br/>parent Opp Revenue Type changed"]):::trigger
+    RT{"Parent Opp<br/>Revenue Type?"}:::decision
+    P1["Start Date = Opp.Pilot Start Date"]:::action
+    P2["End Date = Opp.Pilot End Date"]:::action
+    N1["Start Date = Opp.Contract Start Date"]:::action
+    N2["End Date = Opp.Contract End Date"]:::action
+    E1(["Dates set on Opp Product"]):::endNode
+
+    T2 --> RT
+    RT -- "Pilot" --> P1 --> P2 --> E1
+    RT -- "Post Pilot / Full Term / Renewal" --> N1 --> N2 --> E1
+
+    classDef trigger fill:#4F31F4,stroke:#4F31F4,color:#fff,font-weight:bold
+    classDef decision fill:#7058F5,stroke:#7058F5,color:#fff,font-weight:bold
+    classDef action fill:#EDE9FE,stroke:#C4B5FD,color:#1A1A2E
+    classDef endNode fill:#22C55E,stroke:#22C55E,color:#fff,font-weight:bold
+</pre>
+  </div>
+
+  <h2>4. Flow 2 — Cascade Parent Opp Changes to Child Opp Products</h2>
+  <p>When editable fields change on the parent Opportunity, propagate to all related Opp Products.</p>
+  <div class="diagram">
+<pre class="mermaid">
+flowchart TD
+    T3(["TRIGGER<br/>Parent Opportunity updated"]):::trigger
+    WHICH{"Which field<br/>changed?"}:::decision
+
+    C1["Update Revenue Type<br/>on all child Opp Products<br/>(unless manually overridden)"]:::action
+    C2["Update Deal Motion<br/>on all child Opp Products<br/>(unless manually overridden)"]:::action
+    C3["Update Auto-Renewal<br/>on all child Opp Products"]:::action
+    C4["Update Opt-Out Deadline<br/>= new Opp.Opt-Out Notice Date"]:::action
+    C5["Update Owner Expiration Notice<br/>= new Opp.Renewal Notice Date"]:::action
+    C6[["Re-run Flow 1a<br/>(date derivation)"]]:::subflow
+
+    E3(["All child Opp Products synced"]):::endNode
+
+    T3 --> WHICH
+    WHICH -- "Revenue Type" --> C1
+    WHICH -- "Revenue Type" --> C6
+    WHICH -- "Deal Motion" --> C2
+    WHICH -- "Auto-Renewal" --> C3
+    WHICH -- "Opt-Out Notice Date" --> C4
+    WHICH -- "Renewal Notice Date" --> C5
+    WHICH -- "Pilot Start/End, Contract Start/End" --> C6
+
+    C1 --> E3
+    C2 --> E3
+    C3 --> E3
+    C4 --> E3
+    C5 --> E3
+    C6 --> E3
+
+    classDef trigger fill:#4F31F4,stroke:#4F31F4,color:#fff,font-weight:bold
+    classDef decision fill:#7058F5,stroke:#7058F5,color:#fff,font-weight:bold
+    classDef action fill:#EDE9FE,stroke:#C4B5FD,color:#1A1A2E
+    classDef subflow fill:#C4ABFF,stroke:#7058F5,color:#1A1A2E,font-weight:bold
+    classDef endNode fill:#22C55E,stroke:#22C55E,color:#fff,font-weight:bold
+</pre>
+  </div>
+
+  <h2>5. Flow 3 — Monthly Product MRR Snapshot</h2>
+  <p>Scheduled job creates an immutable Product MRR Snap record per active Opp Product, each month.</p>
+  <div class="diagram">
+<pre class="mermaid">
+flowchart TD
+    T4(["SCHEDULED<br/>1st of each month, 02:00 UTC"]):::trigger
+    Q4["Query all active Opp Products<br/>WHERE Product Status IN<br/>(Active, Onboarding, Paused)"]:::action
+    LOOP[/"For each Opp Product"/]:::loopNode
+    CREATE4["Create Product MRR Snap record"]:::action
+
+    subgraph SnapName["Generate Product MRR Snap Name"]
+      direction TB
+      SN1["Name = [Account Name] - [Product Name] - [Month/Year]"]:::calc
+      SN2["Month/Year format: M/YYYY (e.g. 5/2026)"]:::calc
+    end
+
+    subgraph Snap["Snapshot these fields"]
+      direction TB
+      S1["Product Name"]:::inh
+      S2["Opportunity"]:::inh
+      S3["Product"]:::inh
+      S4["Quantity"]:::inh
+      S5["Sales Price"]:::inh
+      S6["Start Date / End Date"]:::inh
+      S7["Revenue Type / Deal Motion"]:::inh
+      S8["Product Status / Launch Date"]:::inh
+      S9["Variable Tech Fee"]:::inh
+      S10["Monthly Minute Allotment / Usage"]:::inh
+      S11["Monthly Text Allotment / Usage"]:::inh
+    end
+
+    E4(["Snapshot written"]):::endNode
+
+    T4 --> Q4 --> LOOP --> CREATE4
+    CREATE4 --> SnapName
+    CREATE4 --> Snap
+    SnapName --> E4
+    Snap --> E4
+
+    classDef trigger fill:#4F31F4,stroke:#4F31F4,color:#fff,font-weight:bold
+    classDef action fill:#EDE9FE,stroke:#C4B5FD,color:#1A1A2E
+    classDef calc fill:#C4ABFF,stroke:#7058F5,color:#1A1A2E,font-weight:bold
+    classDef inh fill:#EDE9FE,stroke:#C4B5FD,color:#1A1A2E
+    classDef loopNode fill:#F7F6F1,stroke:#4F31F4,color:#1A1A2E,font-style:italic
+    classDef endNode fill:#22C55E,stroke:#22C55E,color:#fff,font-weight:bold
+</pre>
+  </div>
+
+  <h2>6. Flow 4 — Vi Platform Usage Connector</h2>
+  <p>External integration writes usage figures back to Opp Product records.</p>
+  <div class="diagram">
+<pre class="mermaid">
+flowchart LR
+    VP(["Vi Platform<br/>usage metrics"]):::external
+    API["Inbound API / integration"]:::external
+    MATCH["Match record by<br/>External ID / Product Name"]:::action
+    UP1["Update: Monthly Minute Usage"]:::action
+    UP2["Update: Monthly Text Usage"]:::action
+    E5(["Usage fields refreshed"]):::endNode
+
+    VP --> API --> MATCH --> UP1
+    MATCH --> UP2
+    UP1 --> E5
+    UP2 --> E5
+
+    classDef external fill:#F59E0B,stroke:#F59E0B,color:#fff,font-weight:bold
+    classDef action fill:#EDE9FE,stroke:#C4B5FD,color:#1A1A2E
+    classDef endNode fill:#22C55E,stroke:#22C55E,color:#fff,font-weight:bold
+</pre>
+  </div>
+
+  <h2>7. Product Name Formula + External ID</h2>
+  <div class="diagram">
+<pre class="mermaid">
+flowchart TD
+    N1(["New Opp Product created"]):::trigger
+    N2["Pull Account Name (from parent Opp)"]:::action
+    N3["Pull Product Name (from Product2 lookup)"]:::action
+    N4["Generate Unique Product Name:<br/>[Account Name] - [Product Name]"]:::action
+    N5{"Name collision<br/>on Account?"}:::decision
+    N6["Write External ID<br/>(unique, unchanging)"]:::action
+    N7["Append numeric suffix"]:::action
+    N8(["Record is individually identifiable<br/>for reporting / bulk update"]):::endNode
+
+    N1 --> N2 --> N3 --> N4 --> N5
+    N5 -- No --> N6 --> N8
+    N5 -- Yes --> N7 --> N6 --> N8
+
+    classDef trigger fill:#4F31F4,stroke:#4F31F4,color:#fff,font-weight:bold
+    classDef decision fill:#7058F5,stroke:#7058F5,color:#fff,font-weight:bold
+    classDef action fill:#EDE9FE,stroke:#C4B5FD,color:#1A1A2E
+    classDef endNode fill:#22C55E,stroke:#22C55E,color:#fff,font-weight:bold
+</pre>
+  </div>
+
+  <h2>8. Field Ownership Map — Who/What Sets Each Field</h2>
+  <div class="diagram">
+<pre class="mermaid">
+flowchart LR
+    OP[("Opp Product record")]:::target
+
+    subgraph Auto["Automation-owned"]
+      direction TB
+      AA1["Product Name"]:::auto
+      AA2["Start Date / End Date"]:::auto
+      AA3["Revenue Type"]:::auto
+      AA4["Deal Motion"]:::auto
+      AA5["Auto-Renewal"]:::auto
+      AA6["Opt-Out Deadline"]:::auto
+      AA7["Owner Expiration Notice"]:::auto
+    end
+
+    subgraph AE["AE-owned (at Closed Won)"]
+      direction TB
+      AE1["Quantity"]:::ae
+      AE2["Sales Price"]:::ae
+      AE3["Post POC Sales Price<br/>(Pilot Opps only)"]:::ae
+    end
+
+    subgraph AM["AM-owned (post Closed Won)"]
+      direction TB
+      AM1["Launch Date"]:::am
+      AM2["Product Health"]:::am
+      AM3["Performance Status"]:::am
+      AM4["AM High Priorities"]:::am
+      AM5["CP High Priority Actions"]:::am
+      AM6["Target KPI Performance"]:::am
+      AM7["KPI Performance Last Week"]:::am
+      AM8["KPI Performance Overall"]:::am
+      AM9["Opt-Out Reason / Termination Reason"]:::am
+    end
+
+    subgraph Mixed["Mixed / RevOps validated"]
+      direction TB
+      MX1["Product Status<br/>(AM + RevOps)"]:::mixed
+      MX2["Variable Tech Fee<br/>(RevOps)"]:::mixed
+      MX3["Monthly Minute Allotment<br/>(AM/RevOps, validate at CW)"]:::mixed
+      MX4["Monthly Text Allotment<br/>(AM/RevOps, validate at CW)"]:::mixed
+    end
+
+    subgraph Ext["Vi Platform-owned"]
+      direction TB
+      EX1["Monthly Minute Usage"]:::external
+      EX2["Monthly Text Usage"]:::external
+    end
+
+    Auto --> OP
+    AE --> OP
+    AM --> OP
+    Mixed --> OP
+    Ext --> OP
+
+    classDef target fill:#22C55E,stroke:#22C55E,color:#fff,font-weight:bold
+    classDef auto fill:#C4ABFF,stroke:#7058F5,color:#1A1A2E
+    classDef ae fill:#EDE9FE,stroke:#C4B5FD,color:#1A1A2E
+    classDef am fill:#F5F3FF,stroke:#C4B5FD,color:#1A1A2E
+    classDef mixed fill:#F7F6F1,stroke:#7058F5,color:#1A1A2E
+    classDef external fill:#F59E0B,stroke:#F59E0B,color:#fff
+</pre>
+  </div>
+
+  <h2>9. New Fields Required on Opportunity Product</h2>
+  <div class="callout">
+    Admins need to add the following custom fields before the automations above can fire:
+    <ul>
+      <li><code>Product Name</code> — formula / URL field: <code>[Account Name] - [Product Name]</code></li>
+      <li><code>External ID</code> — unique, unchanging identifier for reporting + bulk updates</li>
+      <li><code>Variable Tech Fee</code> — checkbox (RevOps-owned)</li>
+      <li><code>Post POC Sales Price</code> — amount (Pilot Opps only)</li>
+      <li><code>Product Status</code> — picklist: Pending Onboarding, Active, Paused, Lost, Churned, Expired</li>
+      <li><code>Launch Date</code> — date</li>
+      <li><code>Opt-Out Deadline</code> — date (inherited from parent Opp)</li>
+      <li><code>Owner Expiration Notice</code> — date (inherited from parent Opp)</li>
+      <li><code>Opt-Out Reason</code> — picklist: Price, Product Fit, Technical Failure, Performance</li>
+      <li><code>Termination Reason</code> — picklist: Budget, Compliance/Security, Duplicate, Lost to Competitor, No Response, Not Real Opportunity, Solution/Product Fit, Timing, Cancelled POC, Inactive POC</li>
+      <li><code>Deal Motion</code> — picklist: New Business, Upsell, Cross-Sell, Down-Sell, Renewal</li>
+      <li><code>Product Health</code> — picklist: Red, Yellow, Green</li>
+      <li><code>AM Owner</code> — user lookup (per-product AM)</li>
+      <li><code>AM High Priorities</code>, <code>CP High Priority Actions</code>, <code>Target KPI Performance</code>, <code>KPI Performance Last Week</code>, <code>KPI Performance Overall</code>, <code>Performance Status</code> — open text</li>
+      <li><code>Monthly Minute Allotment</code>, <code>Monthly Minute Usage</code>, <code>Monthly Text Allotment</code>, <code>Monthly Text Usage</code> — number</li>
+    </ul>
+  </div>
+
+  <h2>10. New Object Required — Product MRR Snap</h2>
+  <div class="callout">
+    Admins to create a new child object <code>Product MRR Snap</code> (master-detail to Opp Product) for the monthly snapshot in Flow 3. Required fields:
+    <ul>
+      <li><code>Product MRR Snap Name</code> — formula: <code>[Account Name] - [Product Name] - [Month/Year]</code></li>
+      <li><code>Month / Year</code> — text, format <code>M/YYYY</code> (e.g., <code>5/2026</code>)</li>
+      <li>All snapshotted Opp Product fields from Flow 3</li>
+    </ul>
+  </div>
+
+  <h2>11. Open Questions for SF Admin Review</h2>
+  <ul>
+    <li>When parent Opp Revenue Type changes <em>after</em> Opp Products are cloned, should the cascade overwrite manually-edited Revenue Type values on child Products, or only refresh where a "not manually overridden" flag is set?</li>
+    <li>For the monthly MRR Snap job — which Product Statuses should snapshot (currently proposing Active, Onboarding, Paused)?</li>
+    <li>Confirm the External ID format and whether it should be auto-numbered or a composite key.</li>
+    <li>Vi Platform connector: inbound mechanism (REST push, scheduled pull, Platform Event)?</li>
+    <li>If a One-Time Fee product exists on a Pilot Opp, should a new One-Time Fee be created on the Post-Pilot/Renewal Opp or skipped entirely?</li>
+  </ul>
+
+  <div class="foot">Confidential and proprietary. Copyrights © by VI. All rights reserved.</div>
+</div>
+
+<script>
+  mermaid.initialize({
+    startOnLoad: true,
+    theme: 'base',
+    themeVariables: {
+      fontFamily: 'Poppins, Arial, sans-serif',
+      primaryColor: '#EDE9FE',
+      primaryTextColor: '#1A1A2E',
+      primaryBorderColor: '#C4B5FD',
+      lineColor: '#4F31F4',
+      tertiaryColor: '#F5F3FF',
+      clusterBkg: '#F7F6F1',
+      clusterBorder: '#C4B5FD'
+    },
+    flowchart: { curve: 'basis', htmlLabels: true, useMaxWidth: true }
+  });
+</script>
+</body>
+</html>
